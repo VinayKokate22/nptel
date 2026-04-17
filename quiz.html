@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NPTEL Affective Computing Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #21253a;
+      --border: #2e3347;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #12162a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    header .logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+    header p { font-size: 0.78rem; color: var(--muted); }
+    .progress-bar-wrap {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .progress-bar-wrap span { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+    .progress-bar {
+      width: 160px; height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    /* ── QUIZ AREA ── */
+    #quiz-page { padding: 2rem 1rem 5rem; max-width: 900px; margin: 0 auto; }
+
+    .assignment-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.2s;
+    }
+    .question-card:hover { border-color: #3d4460; }
+    .question-card.answered { border-color: var(--accent); }
+
+    .q-header {
+      display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem;
+    }
+    .q-num {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .q-text { font-size: 0.97rem; font-weight: 500; line-height: 1.5; }
+
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-label {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .option-label:hover {
+      background: var(--surface2);
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+    .option-label input[type=radio] { display: none; }
+    .option-dot {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .option-label:has(input:checked) {
+      background: rgba(108,99,255,0.12);
+      border-color: var(--accent);
+    }
+    .option-label:has(input:checked) .option-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .option-label:has(input:checked) .option-dot::after {
+      content: '';
+      width: 6px; height: 6px;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .option-text { font-size: 0.9rem; }
+
+    /* ── SUBMIT BUTTON ── */
+    .submit-zone {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding: 1rem 2rem;
+      background: rgba(15,17,23,0.9);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      z-index: 99;
+    }
+    .answered-count { font-size: 0.85rem; color: var(--muted); }
+    .answered-count strong { color: var(--text); }
+    #submit-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.85rem 2rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+    }
+    #submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    #submit-btn:active { transform: translateY(0); }
+    #submit-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+    /* ── RESULTS PAGE ── */
+    #result-page { display: none; padding: 2rem 1rem 4rem; max-width: 900px; margin: 0 auto; }
+
+    .score-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .score-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center top, rgba(108,99,255,0.12) 0%, transparent 70%);
+    }
+    .score-banner h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.25rem; }
+    .score-banner .score-big {
+      font-size: 5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .score-banner .score-label { color: var(--muted); font-size: 1rem; margin-bottom: 1.5rem; }
+    .score-stats {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    }
+    .stat-pill {
+      padding: 0.5rem 1.25rem;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .stat-pill.correct { background: rgba(34,197,94,0.15); color: var(--correct); border: 1px solid rgba(34,197,94,0.3); }
+    .stat-pill.wrong { background: rgba(239,68,68,0.15); color: var(--wrong); border: 1px solid rgba(239,68,68,0.3); }
+    .stat-pill.skipped { background: rgba(234,179,8,0.12); color: #eab308; border: 1px solid rgba(234,179,8,0.25); }
+
+    .results-filter {
+      display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--card-shadow);
+    }
+    .result-card.correct-card { border-left: 4px solid var(--correct); }
+    .result-card.wrong-card { border-left: 4px solid var(--wrong); }
+    .result-card.skipped-card { border-left: 4px solid #eab308; }
+
+    .result-header {
+      display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem;
+    }
+    .result-badge {
+      font-size: 0.68rem; font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .badge-correct { background: rgba(34,197,94,0.2); color: var(--correct); }
+    .badge-wrong { background: rgba(239,68,68,0.2); color: var(--wrong); }
+    .badge-skipped { background: rgba(234,179,8,0.15); color: #eab308; }
+
+    .result-opts { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+    .result-opt {
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .result-opt.is-correct-ans { background: rgba(34,197,94,0.1); border-color: var(--correct); color: var(--correct); font-weight: 600; }
+    .result-opt.is-wrong-ans { background: rgba(239,68,68,0.1); border-color: var(--wrong); color: var(--wrong); }
+    .result-opt .opt-icon { font-size: 1rem; }
+
+    .retry-btn {
+      display: block; margin: 2rem auto 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      padding: 0.9rem 2.5rem;
+      border-radius: 12px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.35);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .retry-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    @media (max-width: 600px) {
+      header { padding: 1rem; gap: 0.6rem; }
+      header h1 { font-size: 1rem; }
+      .progress-bar-wrap { display: none; }
+      #quiz-page, #result-page { padding: 1rem 0.6rem 6rem; }
+      .score-banner .score-big { font-size: 3.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧠</div>
+  <div>
+    <h1>NPTEL Affective Computing</h1>
+    <p>Assignment Practice Quiz — 12 Modules · 120 Questions</p>
+  </div>
+  <div class="progress-bar-wrap">
+    <span id="prog-label">0 / 120 answered</span>
+    <div class="progress-bar"><div class="progress-bar-fill" id="prog-fill"></div></div>
+  </div>
+</header>
+
+<div id="quiz-page"></div>
+
+<div class="submit-zone">
+  <span class="answered-count">Answered: <strong id="ans-count">0</strong> / <strong id="total-count">120</strong></span>
+  <button id="submit-btn">Submit Quiz</button>
+</div>
+
+<div id="result-page">
+  <div class="score-banner">
+    <h2>Quiz Complete! 🎉</h2>
+    <div class="score-big" id="score-pct">—</div>
+    <div class="score-label" id="score-fraction">— / 120</div>
+    <div class="score-stats">
+      <div class="stat-pill correct">✅ <span id="res-correct">0</span> Correct</div>
+      <div class="stat-pill wrong">❌ <span id="res-wrong">0</span> Wrong</div>
+      <div class="stat-pill skipped">⚪ <span id="res-skipped">0</span> Skipped</div>
+    </div>
+  </div>
+
+  <div class="results-filter">
+    <button class="filter-btn active" onclick="filterResults('all')">All</button>
+    <button class="filter-btn" onclick="filterResults('wrong')">Wrong Only</button>
+    <button class="filter-btn" onclick="filterResults('correct')">Correct Only</button>
+    <button class="filter-btn" onclick="filterResults('skipped')">Skipped</button>
+  </div>
+
+  <div id="results-list"></div>
+  <button class="retry-btn" onclick="retryQuiz()">🔄 Retry Quiz</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  RAW QUESTION DATA  (12 assignments × 10)
+// ═══════════════════════════════════════════
+const rawQuestions = [
+  // ── Assignment 1 ──
+  { a:1, q:"Which type of emotional expression dataset is easiest to collect but suffers from low ecological validity?", opts:["Acted or posed expressions","Naturalistic expressions","Induced expressions","Behavioral manipulation datasets"], ans:"Acted or posed expressions" },
+  { a:1, q:"In emotion elicitation, which method involves observing film clips or images designed to evoke emotions?", opts:["Social interaction","Passive/perception-based methods","Directed facial action tasks","Productive modality elicitation"], ans:"Passive/perception-based methods" },
+  { a:1, q:"A key disadvantage of using images for passive elicitation is:", opts:["Setup is too complex","Emotional reactions are short and transient","Images cannot be standardized","Images elicit too intense emotions"], ans:"Emotional reactions are short and transient" },
+  { a:1, q:"Which passive method generally includes a neutral baseline clip before emotional clips?", opts:["Facial action tasks","Social interaction","Film clip–based elicitation","Gesture-based elicitation"], ans:"Film clip–based elicitation" },
+  { a:1, q:"Directed Facial Action Tasks are primarily used in:", opts:["Behavioral manipulation methods","Passive emotion elicitation","Baseline emotional calibration","IRB risk assessment"], ans:"Behavioral manipulation methods" },
+  { a:1, q:"One major advantage of social interaction–based elicitation is:", opts:["The emotions elicited are highly controllable","It is effective for collecting productive modalities","Emotions produced are realistic and natural","Participants do not require instruction"], ans:"Emotions produced are realistic and natural" },
+  { a:1, q:"Which document is required when submitting a study for IRB review?", opts:["A participant payment receipt","A full literature review","A published version of the experiment","A copy of the informed consent form"], ans:"A copy of the informed consent form" },
+  { a:1, q:"Which of the following is not a criterion for IRB approval?", opts:["Risks to subjects must be minimized","Adequate privacy and confidentiality protection","Ensuring participants enjoy the experiment","Selection of subjects must be equitable"], ans:"Ensuring participants enjoy the experiment" },
+  { a:1, q:"Tools such as PsychoPy, OpenSesame, and SuperLab fall under which category?", opts:["Affect expression tools","Data collection tools","Data mining tools","Annotation tools"], ans:"Data collection tools" },
+  { a:1, q:"SAM (Self-Assessment Manikin) is primarily used for:", opts:["Image labeling","Physiological signal cleaning","Facial expression synthesis","Measuring emotional responses along dimensions like valence and arousal"], ans:"Measuring emotional responses along dimensions like valence and arousal" },
+
+  // ── Assignment 2 ──
+  { a:2, q:"Which brain region is primarily involved in regulating emotional experience and motivation?", opts:["Prefrontal cortex","Occipital lobe","Cerebellum","Pituitary gland"], ans:"Prefrontal cortex" },
+  { a:2, q:"The amygdala is most strongly associated with which function?", opts:["Decision making and planning","Regulation of voluntary movement","Processing stimulus salience and arousal","Language comprehension"], ans:"Processing stimulus salience and arousal" },
+  { a:2, q:"According to embodied cognition theories, voluntary facial muscle contraction can influence emotional experience. This idea supports which concept?", opts:["Emotions exist independently of bodily states","Emotion cannot occur without a conscious appraisal","Emotion is generated only through cognitive evaluation","Bodily feedback contributes to how emotions are felt"], ans:"Bodily feedback contributes to how emotions are felt" },
+  { a:2, q:"Higher activation in the left frontal hemisphere is generally linked to which motivational tendency?", opts:["Withdrawal motivation","Approach motivation","Reduced emotional awareness","Neutral affect"], ans:"Approach motivation" },
+  { a:2, q:"Which emotion is commonly associated with activation of the left frontal PFC, despite being negatively valenced?", opts:["Fear","Sadness","Anger","Disgust"], ans:"Anger" },
+  { a:2, q:"In the dimensional VAD/PAD model, dominance refers to:", opts:["The sense of control or submission associated with an emotion","The pleasantness of an emotional state","The intensity or energy of an emotion","The clarity with which an emotion is recognized"], ans:"The sense of control or submission associated with an emotion" },
+  { a:2, q:"One limitation of traditional categorical emotion models is that:", opts:["They cannot be implemented computationally","They struggle to represent relationships between emotions","They include too many dimensions to be practical","They ignore facial expressions entirely"], ans:"They struggle to represent relationships between emotions" },
+  { a:2, q:"Which emotion is typically characterized by lowered eyebrows, tense eyelids, and pressed lips?", opts:["Happiness","Fear","Disgust","Anger"], ans:"Anger" },
+  { a:2, q:"Increased skin conductance is most reliably associated with which type of disgust-related stimulus?", opts:["Pictures of dirty toilets","Pleasant odors","Mutilation or body-boundary violation images","Neutral facial expressions"], ans:"Mutilation or body-boundary violation images" },
+  { a:2, q:"Crying-related sadness is associated with which physiological pattern?", opts:["Reduced respiration and lower HRV","Increased heart rate and increased skin conductance","Decreased skin conductance and reduced heart rate","No change in respiration but reduced HRV"], ans:"Increased heart rate and increased skin conductance" },
+
+  // ── Assignment 3 ──
+  { a:3, q:"What does affective computing primarily involve?", opts:["Systems that improve computer graphics","Systems that sense, recognize, respond to, and influence emotions","Systems that optimize data storage","Systems that improve processor speed"], ans:"Systems that sense, recognize, respond to, and influence emotions" },
+  { a:3, q:"Which of the following is not a modality for affect sensing?", opts:["Facial activity","Textual analysis","Temperature of the environment","Physiological signals"], ans:"Temperature of the environment" },
+  { a:3, q:"According to Picard (1997), which of the following is not one of the three applications of affective computing?", opts:["Detection","Expression","Prediction","Perception"], ans:"Prediction" },
+  { a:3, q:"The EngageMe system uses which data source to help teachers reflect on their classes?", opts:["EEG readings from helmets","Skin conductance and classroom video feeds","Social media activity","Voice recordings"], ans:"Skin conductance and classroom video feeds" },
+  { a:3, q:"Which application is designed to help individuals with Asperger syndrome or high-functioning autism?", opts:["StartleMart","Subtle Stone","SymTrend and Autism Track","MACH"], ans:"SymTrend and Autism Track" },
+  { a:3, q:"What is the purpose of the MACH system?", opts:["Neuromarketing research","Automated conversation coaching for interviews","Stress detection in PTSD","Classroom emotion tracking"], ans:"Automated conversation coaching for interviews" },
+  { a:3, q:"In UX design, what does usability mainly concern?", opts:["How attractive the interface looks","How easy the product is to use","How emotional the user feels","How fast the product can be developed"], ans:"How easy the product is to use" },
+  { a:3, q:"What is a major problem with self-reported user testing (focus groups/surveys)?", opts:["Requires expensive hardware","Participant bias and recall bias","Requires EEG equipment","Long training time for participants"], ans:"Participant bias and recall bias" },
+  { a:3, q:"Which physiological signal is explicitly mentioned as part of affect sensing?", opts:["Heart rate variability","Electrodermal activity (EDA)","Sleep cycles","Blood pressure"], ans:"Electrodermal activity (EDA)" },
+  { a:3, q:"Emotion recognition systems always rely on facial expressions and cannot use any other type of data.", opts:["True","False"], ans:"False" },
+
+  // ── Assignment 4 ──
+  { a:4, q:"Which input modality is considered the most informative and non-intrusive for Facial Emotion Recognition (FER)?", opts:["EMG","Camera","EEG","Earables"], ans:"Camera" },
+  { a:4, q:"Dynamic FER generally outperforms static FER because it:", opts:["Uses more sensors","Ignores temporal variations","Captures expression transitions over time","Removes noise from peak frames"], ans:"Captures expression transitions over time" },
+  { a:4, q:"The first step in conventional FER pipelines typically involves:", opts:["Expression classification","Texture smoothing","Face and facial component detection","Motion estimation"], ans:"Face and facial component detection" },
+  { a:4, q:"Deep-learning-based FER systems reduce reliance on:", opts:["Face-physics-based models and preprocessing","Landmark detectors","Data augmentation","GPU resources"], ans:"Face-physics-based models and preprocessing" },
+  { a:4, q:"Macro expressions typically last:", opts:["Less than 1/2 second","5–10 seconds","Longer than 10 seconds","Between 1/2 and 4 seconds"], ans:"Between 1/2 and 4 seconds" },
+  { a:4, q:"Micro expressions are difficult to detect because they:", opts:["Last longer than macro expressions","Are consciously controlled","Are brief and often involuntary","Do not involve facial muscles"], ans:"Are brief and often involuntary" },
+  { a:4, q:"Facial Action Coding System (FACS) is based on:", opts:["Facial muscle movements","Wrinkle depth measurements","Tracking head pose only","Eye aperture changes exclusively"], ans:"Facial muscle movements" },
+  { a:4, q:"Which appearance-based feature descriptor is sensitive to lighting variations?", opts:["SIFT","Raw pixel intensity values","Gabor filters","HOG"], ans:"Raw pixel intensity values" },
+  { a:4, q:"Optical flow is primarily used to extract:", opts:["Static shape features","Texture gradients","Motion-based features","High-resolution appearance cues"], ans:"Motion-based features" },
+  { a:4, q:"Geometric features alone are sometimes insufficient because different AUs can produce similar landmark changes.", opts:["True","False"], ans:"True" },
+
+  // ── Assignment 5 ──
+  { a:5, q:"Which of the following is not an application of speech in affective computing?", opts:["Driver safety monitoring","Mobile communications","Diagnostic tools for therapists","Face recognition unlocking"], ans:"Face recognition unlocking" },
+  { a:5, q:"According to Borden et al. (1994), 'how it is said' refers to:", opts:["The linguistic meaning of the words","Paralinguistic information reflecting emotional state","Speaker identity characteristics","Speech segmentation rules"], ans:"Paralinguistic information reflecting emotional state" },
+  { a:5, q:"Natural emotional speech databases primarily include:", opts:["Speech from trained actors","Emotionally synthesized speech","Spontaneous speech from real-world scenarios","Scripted dialogues recorded in studios"], ans:"Spontaneous speech from real-world scenarios" },
+  { a:5, q:"Positive emotions always produce lower variability in pitch.", opts:["True","False"], ans:"False" },
+  { a:5, q:"The Berlin Emotional Speech Database contains recordings of:", opts:["Children interacting with robots","Professional actors producing emotional German sentences","North American speakers producing neutral statements","Patients and doctors in clinical settings"], ans:"Professional actors producing emotional German sentences" },
+  { a:5, q:"Prosody features include:", opts:["MFCCs","SIFT descriptors","Fundamental frequency and short-term energy","Visual intensity curves"], ans:"Fundamental frequency and short-term energy" },
+  { a:5, q:"MFCCs are primarily used to represent:", opts:["Resonant spectral characteristics","Rhythm and intonation patterns","Speaker identity features","Amplitude variations across time"], ans:"Resonant spectral characteristics" },
+  { a:5, q:"Positive voices typically show which characteristic?", opts:["Low pitch and low formant frequencies","Low speech rate","Flat and monotone amplitude","High loudness variability and high formant frequencies"], ans:"High loudness variability and high formant frequencies" },
+  { a:5, q:"A key problem with global normalization of f0 across all speakers is that it:", opts:["May blur emotional differences due to speaker-specific traits","Reduces background noise","Is too computationally expensive","Requires manual annotation"], ans:"May blur emotional differences due to speaker-specific traits" },
+  { a:5, q:"One major open challenge in speech-based affect recognition is:", opts:["Oversupply of natural databases","Inter- and intra-speaker variability","Perfect cross-lingual generalization","Excessive real-time deployment success"], ans:"Inter- and intra-speaker variability" },
+
+  // ── Assignment 6 ──
+  { a:6, q:"ANEW is a categorical lexicon used to label text with Ekman's six universal emotions.", opts:["True","False"], ans:"False" },
+  { a:6, q:"According to Poffenberger & Barrows (1924), upward-moving lines tend to evoke which feeling?", opts:["Calmness","Joy","Fear","Anger"], ans:"Joy" },
+  { a:6, q:"Juni & Gross (2008) found that articles were perceived as more satirical when written in:", opts:["Arial","Georgia","Times New Roman","Verdana"], ans:"Times New Roman" },
+  { a:6, q:"Relative Subjective Duration (RSD) experiments showed that good typography led participants to:", opts:["Underestimate reading time less","Overestimate reading time greatly","Underestimate reading time more","Read significantly slower"], ans:"Underestimate reading time more" },
+  { a:6, q:"Why is positive/negative sentiment analysis often insufficient?", opts:["Emotions with similar polarity (e.g., fear vs. anger) differ in relevance and meaning","Most texts contain no sentiment","It cannot detect sarcasm","It is computationally expensive"], ans:"Emotions with similar polarity (e.g., fear vs. anger) differ in relevance and meaning" },
+  { a:6, q:"Implicit expressions of emotions (Lee, 2015) refer to:", opts:["Emotions directly stated via adjectives","Physiological signals embedded in text","Metaphors expressing emotional states","Emotion conveyed without explicit emotional words"], ans:"Emotion conveyed without explicit emotional words" },
+  { a:6, q:"Metaphorical emotional expressions create challenges because:", opts:["Their meaning cannot be inferred from literal text alone","They are too rare to train on","They cannot be represented in WordNet","They always express anger"], ans:"Their meaning cannot be inferred from literal text alone" },
+  { a:6, q:"The ISEAR database consists of reports from participants describing:", opts:["Metaphorical uses of emotional expressions","Situations where they experienced one of seven major emotions","Annotated news headlines","Product reviews labeled for polarity"], ans:"Situations where they experienced one of seven major emotions" },
+  { a:6, q:"SentiWordNet focuses primarily on:", opts:["Dimensional emotion modeling","Detecting metaphors in textual data","Context-sensitive emotional sequences","Polarity (positive, negative, objective) of terms"], ans:"Polarity (positive, negative, objective) of terms" },
+  { a:6, q:"For unsupervised emotion recognition using lexicons, the text emotion is assigned by:", opts:["Counting how many emotional words appear","Finding the class with highest cosine similarity to the text vector","Selecting the emotion with the highest frequency in ANEW","Applying rule-based keyword matching only"], ans:"Finding the class with highest cosine similarity to the text vector" },
+
+  // ── Assignment 7 ──
+  { a:7, q:"Physiological signals are especially valuable in affect detection because they:", opts:["Cannot be voluntarily controlled and reflect pure emotional states","Require full attention from the participant","Are easier to fake than facial expressions","Are unaffected by wearable technologies"], ans:"Cannot be voluntarily controlled and reflect pure emotional states" },
+  { a:7, q:"Which of the following is not a physiological measure?", opts:["Respiration","Electrocardiogram","Heart Rate","Eye-blink frequency"], ans:"Eye-blink frequency" },
+  { a:7, q:"Heart rate is strongly associated with which dimension of emotion?", opts:["Valence","Arousal","Dominance","Surprise"], ans:"Arousal" },
+  { a:7, q:"A key advantage of PPG (Photo-Plethysmography) over ECG is that PPG:", opts:["Provides greater spatial resolution","Is quicker to attach and less intrusive","Measures electrical pulses directly","Requires medical-grade gel electrodes"], ans:"Is quicker to attach and less intrusive" },
+  { a:7, q:"Heart Rate Variability (HRV) measures:", opts:["The average heart rate over the day","The electrical intensity of heart contractions","The variation in RR intervals between beats","The number of peaks in each heartbeat waveform"], ans:"The variation in RR intervals between beats" },
+  { a:7, q:"A major limitation of ECG/PPG for affect recognition is that they:", opts:["Only measure emotional valence, not arousal","Cannot measure changes over short intervals","Are too invasive for most participants","Cannot distinguish positive from negative arousal"], ans:"Cannot distinguish positive from negative arousal" },
+  { a:7, q:"Physiological signals like HR and GSR are less likely to be consciously manipulated compared to facial expressions.", opts:["True","False"], ans:"True" },
+  { a:7, q:"ECG-based heart rate measurements are more accurate than PPG because:", opts:["They measure electrical activity directly","They require fewer sensors","They work better at long distances","They are less sensitive to motion artifacts"], ans:"They measure electrical activity directly" },
+  { a:7, q:"GSR can reveal whether the emotional state is positive or negative.", opts:["True","False"], ans:"False" },
+  { a:7, q:"Low HRV is typically associated with:", opts:["Relaxation","Strong stress or arousal","Enhanced emotional control","Deep sleep"], ans:"Strong stress or arousal" },
+
+  // ── Assignment 8 ──
+  { a:8, q:"Skin Conductance (GSR/EDA) measures changes primarily due to:", opts:["Sweat gland activity","Body temperature","Blood pressure","Respiration depth"], ans:"Sweat gland activity" },
+  { a:8, q:"In GSR signals, the fast, event-related component is called:", opts:["SCL (Skin Conductance Level)","EDL (Electrodermal Level)","SCR (Skin Conductance Response)","ERV (Emotional Response Value)"], ans:"SCR (Skin Conductance Response)" },
+  { a:8, q:"GSR can reveal whether the emotional state is positive or negative. (Assignment 8)", opts:["True","False"], ans:"False" },
+  { a:8, q:"Skin conductance responses (SCR) correspond to:", opts:["Slow tonic changes in conductivity","Rapid, event-related changes triggered by stimuli","Changes due to respiration cycles","Variations caused only by temperature"], ans:"Rapid, event-related changes triggered by stimuli" },
+  { a:8, q:"The most emotionally reactive sweat glands are located on:", opts:["Forehead","Knees","Palms and soles","Back"], ans:"Palms and soles" },
+  { a:8, q:"In EEG signals, alpha-band power has what relationship with cortical activity?", opts:["Direct (more alpha = more activity)","Inverse (more alpha = less activity)","No relationship","Only positive emotions change alpha"], ans:"Inverse (more alpha = less activity)" },
+  { a:8, q:"In multimodal emotion recognition, early fusion requires:", opts:["Combining classifier decisions","Using only a single modality","Late-stage hypothesis selection","Synchronizing signals before concatenation"], ans:"Synchronizing signals before concatenation" },
+  { a:8, q:"Slow fusion is beneficial because it:", opts:["Avoids all redundancy across modalities","Assumes strict independence of cues","Exploits correlations while relaxing synchronization requirements","Works only with visual cues"], ans:"Exploits correlations while relaxing synchronization requirements" },
+  { a:8, q:"The SEMAINE project aims to train a system that:", opts:["Engages in multimodal social interaction as a Sensitive Artificial Listener","Predicts emotional valence using only speech","Detects emotions using physiological sensors alone","Generates emotional facial expressions automatically"], ans:"Engages in multimodal social interaction as a Sensitive Artificial Listener" },
+  { a:8, q:"A challenge in multimodal affect data collection is:", opts:["Too many synchronized datasets exist","Overabundance of annotated corpora","Lack of available audio signals","Getting spontaneous, subtle expressions with aligned modalities"], ans:"Getting spontaneous, subtle expressions with aligned modalities" },
+
+  // ── Assignment 9 ──
+  { a:9, q:"Empathy is defined as the capacity to:", opts:["Understand what other humans are experiencing","Sense physiological signals of another person","Predict future user behavior","Generate synthetic emotions"], ans:"Understand what other humans are experiencing" },
+  { a:9, q:"Anthropomorphism refers to:", opts:["Designing robots without humanlike qualities","Assigning human characteristics to non-human entities","Removing emotional expressiveness from agents","Ensuring robots remain purely mechanical"], ans:"Assigning human characteristics to non-human entities" },
+  { a:9, q:"A primary risk of highly humanlike robot design is the:", opts:["Social inertia problem","Mechanical failure effect","Uncanny Valley effect","Immersion fatigue"], ans:"Uncanny Valley effect" },
+  { a:9, q:"In empathy analysis, lexical cues typically involve:", opts:["Physiological features from GSR","Motion tracking of gestures","Patterns in language transcripts","Eye-gaze direction estimation"], ans:"Patterns in language transcripts" },
+  { a:9, q:"Prosodic cues for empathy detection include:", opts:["Pitch, jitter, shimmer and energy","Facial landmark velocities","Background noise estimation","Lexicon-based word embeddings"], ans:"Pitch, jitter, shimmer and energy" },
+  { a:9, q:"Empathic agents can lead to more positive and appropriate interactions with users.", opts:["True","False"], ans:"True" },
+  { a:9, q:"The robot 'Shimi' determines valence using:", opts:["Facial EMG signals","EEG spectral features","Pulse analysis from PPG","Semantic analysis of spoken language"], ans:"Semantic analysis of spoken language" },
+  { a:9, q:"In virtual agent studies, bystander intervention was influenced by:", opts:["Visual realism only","Social identity of the participant","Robot motion speed","Ambient sound levels"], ans:"Social identity of the participant" },
+  { a:9, q:"A major limitation of data-driven empathy modeling is:", opts:["Lack of high-quality, finely annotated empathy datasets","Too much multimodal data available","Overabundance of therapist training corpora","Universal agreement on evaluation metrics"], ans:"Lack of high-quality, finely annotated empathy datasets" },
+  { a:9, q:"Affective AutoTutor adapts its responses using:", opts:["Randomized affect scripts","Motion-only cues","Predefined facial, prosodic and verbal empathic behaviors","Reward-based reinforcement learning"], ans:"Predefined facial, prosodic and verbal empathic behaviors" },
+
+  // ── Assignment 10 ──
+  { a:10, q:"Affective AutoTutor combines individual affect diagnoses using:", opts:["Feature-level fusion","Decision-level fusion","Early multimodal fusion","Pure rule-based weighting"], ans:"Decision-level fusion" },
+  { a:10, q:"GazeTutor primarily focuses on detecting:", opts:["Heart rate fluctuations","Keyboard typing patterns","Emotional tone of spoken dialogue","Eye-gaze shifts indicating waning attention"], ans:"Eye-gaze shifts indicating waning attention" },
+  { a:10, q:"In affect-aware games, emotion-driven interaction allows:", opts:["Predicting user goals only","Removing all non-playable characters","Preventing game difficulty adjustments","Tailoring game experience to individual players"], ans:"Tailoring game experience to individual players" },
+  { a:10, q:"Nevermind modifies gameplay difficulty based on:", opts:["Heart rate and emotional distress indicators","Player's reaction time","Completed mission count","Voice loudness"], ans:"Heart rate and emotional distress indicators" },
+  { a:10, q:"A key scalability issue with sensors is that they are often:", opts:["Too small to detect affective signals","Only compatible with gaming systems","Custom, non-portable, and expensive","Used exclusively for medical purposes"], ans:"Custom, non-portable, and expensive" },
+  { a:10, q:"Sensorlite approaches typically rely on:", opts:["EEG headsets only","Cameras and microphones as scalable proxies","Pressure-sensitive chairs","Biological implants"], ans:"Cameras and microphones as scalable proxies" },
+  { a:10, q:"A major open issue in affect detection is:", opts:["Too much annotated data availability","Perfect generalization across users and contexts","Noisy and intrusive sensors that reduce scalability","Complete agreement on emotion models"], ans:"Noisy and intrusive sensors that reduce scalability" },
+  { a:10, q:"A Level 0 adaptation system is one that:", opts:["Adapts multiple tasks simultaneously","Recognizes affect but does not alter behavior","Communicates adaptation with other agents","Does not alter its behavior at all"], ans:"Does not alter its behavior at all" },
+  { a:10, q:"Level 4 adaptation involves:", opts:["Multiple independent agents communicating adaptations","No adaptation to emotion","A single optimized task","Removing emotional monitoring entirely"], ans:"Multiple independent agents communicating adaptations" },
+  { a:10, q:"Affect detection in real-world environments is extremely challenging and may never reach perfect accuracy.", opts:["True","False"], ans:"True" },
+
+  // ── Assignment 11 ──
+  { a:11, q:"Which of the following is a suitable reason why an Emotional Virtual Agent (EVA) should support multiple languages?", opts:["To enable a wider range of users to access emotional support","To ensure that the agent never makes translation errors","To reduce the need for emotional modeling","To increase the agent's computational speed"], ans:"To enable a wider range of users to access emotional support" },
+  { a:11, q:"Virtual assistants may be biased towards the training data, which may potentially lead to the unfair treatment of certain groups.", opts:["True","False"], ans:"True" },
+  { a:11, q:"Emotional virtual agents might lead to social isolation.", opts:["True","False"], ans:"True" },
+  { a:11, q:"Which of the following is the best way to prevent privacy concerns related to emotional virtual agents?", opts:["Collect as much user data as possible to improve accuracy","Obtaining users' consent before collecting personal data and clearly stating the purpose of the data collection.","Store all emotional data indefinitely for future analysis","Disable all emotional recognition features entirely"], ans:"Obtaining users' consent before collecting personal data and clearly stating the purpose of the data collection." },
+  { a:11, q:"The speech emotion detection and virtual assistant components should be able to work in real-time or close to real-time.", opts:["True","False"], ans:"True" },
+  { a:11, q:"What is the role of the 'context' in an emotionally intelligent virtual assistant?", opts:["To understand the user's preferences and history for personalized responses","It eliminates the need to analyze user input","It ensures the assistant always responds with positive emotions","To simply follow the user's spoken instructions without emotion or history"], ans:"To understand the user's preferences and history for personalized responses" },
+  { a:11, q:"How can emotional virtual agents help avoid bias in their responses to users?", opts:["By using data from only one ethnic group.","By ensuring the data used for training is diverse and representative.","By focusing on only one language group.","By ignoring cultural differences."], ans:"By ensuring the data used for training is diverse and representative." },
+  { a:11, q:"Which of the following is true about a virtual personal assistant system?", opts:["It should protect personal information but not emotional information.","It should protect emotional information but not personal information.","It should not protect either personal or emotional information.","It should protect both personal and emotional information."], ans:"It should protect both personal and emotional information." },
+  { a:11, q:"What should an Emotional Virtual Agent base its appropriate response on?", opts:["Intent and emotion","Intent and context","A mix of intent, emotion, and context","Emotion and context"], ans:"A mix of intent, emotion, and context" },
+  { a:11, q:"Normalizing emotional data from different users ensures that their responses can be compared fairly.", opts:["True","False"], ans:"True" },
+
+  // ── Assignment 12 ──
+  { a:12, q:"Which security measure is most commonly used to protect emotional state data transmitted to cloud-based systems?", opts:["Two-factor authentication","IP whitelisting","End-to-end encryption","Data obfuscation"], ans:"End-to-end encryption" },
+  { a:12, q:"Perfect anonymization cannot be guaranteed because any piece of data may become identifiable when combined with enough additional information.", opts:["True","False"], ans:"True" },
+  { a:12, q:"Why is it important for designers to provide clear documentation and contracts regarding app functionalities and data handling?", opts:["To maximize user interaction with the app","To increase user dependence on the app","To limit user access to app features","To ensure users understand how their data is recorded and who can access it"], ans:"To ensure users understand how their data is recorded and who can access it" },
+  { a:12, q:"Which of the following is in the correct order of their privacy invasiveness. Starting with the most invasive first.", opts:["Accelerometer > Wifi > Microphone","Accelerometer > Microphone > Wifi","Microphone > Wife > Accelerometer","Microphone > Wifi > Accelerometer"], ans:"Microphone > Wifi > Accelerometer" },
+  { a:12, q:"What method from the list below is used in neuromarketing research?", opts:["fMRI","dMRI","EGG","ECB"], ans:"fMRI" },
+  { a:12, q:"From an ethics perspective, what is a major concern regarding affect-sensing apps and emotional dependency?", opts:["User engagement","Privacy intrusion","User addiction","Emotional manipulation"], ans:"User addiction" },
+  { a:12, q:"Targeted advertising can improve user experience, but it also increases the user's vulnerability to privacy risks.", opts:["True","False"], ans:"True" },
+  { a:12, q:"Why should designers provide clear documentation and contracts about app functionalities and data handling?", opts:["To maximize how much users interact with the app","To increase user dependence on the application","To restrict user access to features","To clearly inform users about how their data is recorded and who can access it"], ans:"To clearly inform users about how their data is recorded and who can access it" },
+  { a:12, q:"Who should participate in forming ethical guidelines for developing affect-aware machines?", opts:["A collaborative group including engineers, ethicists, users, and other relevant stakeholders","Only engineers and system developers","Only ethicists and philosophers","Only end users and direct stakeholders"], ans:"A collaborative group including engineers, ethicists, users, and other relevant stakeholders" },
+  { a:12, q:"Which of the following sensing strategies is written wrongly in order of their privacy invasiveness?", opts:["Microphone > WiFi > Accelerometer","GPS > Bluetooth > Screen Touch","Calls > Apps > Gyroscope","WiFi > Gyroscope > Calls"], ans:"WiFi > Gyroscope > Calls" },
+];
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ═══════════════════════════════════════════
+//  BUILD QUIZ
+// ═══════════════════════════════════════════
+let questions = []; // shuffled with shuffled options
+let userAnswers = {}; // index → chosen option text
+
+function buildQuiz() {
+  // Shuffle question order
+  questions = shuffle(rawQuestions).map((q, i) => ({
+    ...q,
+    shuffledOpts: shuffle(q.opts),
+    globalIndex: i,
+  }));
+
+  userAnswers = {};
+  updateProgress();
+
+  const container = document.getElementById('quiz-page');
+  container.innerHTML = '';
+
+  let lastAssignment = null;
+
+  questions.forEach((q, idx) => {
+    // Assignment separator
+    if (q.a !== lastAssignment) {
+      lastAssignment = q.a;
+      const label = document.createElement('div');
+      label.className = 'assignment-label';
+      label.style.marginTop = idx === 0 ? '0' : '2rem';
+      label.textContent = `Assignment / Quiz ${q.a}`;
+      container.appendChild(label);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${idx}`;
+
+    const header = document.createElement('div');
+    header.className = 'q-header';
+
+    const num = document.createElement('span');
+    num.className = 'q-num';
+    num.textContent = `Q${idx + 1}`;
+
+    const text = document.createElement('span');
+    text.className = 'q-text';
+    text.textContent = q.q;
+
+    header.appendChild(num);
+    header.appendChild(text);
+
+    const optList = document.createElement('div');
+    optList.className = 'options';
+
+    q.shuffledOpts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'option-label';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `q${idx}`;
+      radio.value = opt;
+      radio.id = `q${idx}_o${oi}`;
+      radio.addEventListener('change', () => onAnswer(idx, opt));
+
+      const dot = document.createElement('span');
+      dot.className = 'option-dot';
+
+      const optText = document.createElement('span');
+      optText.className = 'option-text';
+      optText.textContent = opt;
+
+      label.appendChild(radio);
+      label.appendChild(dot);
+      label.appendChild(optText);
+      optList.appendChild(label);
+    });
+
+    card.appendChild(header);
+    card.appendChild(optList);
+    container.appendChild(card);
+  });
+}
+
+function onAnswer(idx, val) {
+  userAnswers[idx] = val;
+  document.getElementById(`card-${idx}`).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(userAnswers).length;
+  const total = questions.length;
+  document.getElementById('ans-count').textContent = count;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('prog-label').textContent = `${count} / ${total} answered`;
+  document.getElementById('prog-fill').style.width = `${(count / total) * 100}%`;
+}
+
+// ═══════════════════════════════════════════
+//  SUBMIT
+// ═══════════════════════════════════════════
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const unanswered = questions.length - Object.keys(userAnswers).length;
+  if (unanswered > 0) {
+    const go = confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`);
+    if (!go) return;
+  }
+  showResults();
+});
+
+function showResults() {
+  document.getElementById('quiz-page').style.display = 'none';
+  document.querySelector('.submit-zone').style.display = 'none';
+  document.getElementById('result-page').style.display = 'block';
+
+  let correct = 0, wrong = 0, skipped = 0;
+  questions.forEach((q, idx) => {
+    const chosen = userAnswers[idx];
+    if (chosen === undefined) skipped++;
+    else if (chosen === q.ans) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('score-fraction').textContent = `${correct} / ${questions.length} correct`;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skipped').textContent = skipped;
+
+  renderResultCards('all');
+}
+
+let currentFilter = 'all';
+function filterResults(type) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  renderResultCards(type);
+}
+
+function renderResultCards(filter) {
+  const list = document.getElementById('results-list');
+  list.innerHTML = '';
+
+  questions.forEach((q, idx) => {
+    const chosen = userAnswers[idx];
+    let status;
+    if (chosen === undefined) status = 'skipped';
+    else if (chosen === q.ans) status = 'correct';
+    else status = 'wrong';
+
+    if (filter !== 'all' && filter !== status) return;
+
+    const card = document.createElement('div');
+    card.className = `result-card ${status}-card`;
+
+    const header = document.createElement('div');
+    header.className = 'result-header';
+
+    const badge = document.createElement('span');
+    badge.className = `result-badge badge-${status}`;
+    badge.textContent = status === 'correct' ? '✅ Correct' : status === 'wrong' ? '❌ Wrong' : '⚪ Skipped';
+
+    const qnum = document.createElement('span');
+    qnum.className = 'result-badge';
+    qnum.style.cssText = 'background:rgba(255,255,255,0.07);color:var(--muted);margin-top:2px;';
+    qnum.textContent = `Q${idx + 1} · Module ${q.a}`;
+
+    const text = document.createElement('span');
+    text.className = 'q-text';
+    text.style.marginLeft = '0';
+    text.textContent = q.q;
+
+    header.appendChild(badge);
+    header.appendChild(qnum);
+    header.appendChild(text);
+    card.appendChild(header);
+
+    // Show options only for wrong/skipped
+    if (status === 'wrong' || status === 'skipped') {
+      const optList = document.createElement('div');
+      optList.className = 'result-opts';
+
+      q.shuffledOpts.forEach(opt => {
+        const el = document.createElement('div');
+        el.className = 'result-opt';
+
+        const isCorrectAns = opt === q.ans;
+        const isUserChoice = opt === chosen;
+
+        if (isCorrectAns) {
+          el.classList.add('is-correct-ans');
+          el.innerHTML = `<span class="opt-icon">✅</span> <span>${opt}</span> <span style="margin-left:auto;font-size:0.78rem;opacity:0.7;">Correct Answer</span>`;
+        } else if (isUserChoice && !isCorrectAns) {
+          el.classList.add('is-wrong-ans');
+          el.innerHTML = `<span class="opt-icon">❌</span> <span>${opt}</span> <span style="margin-left:auto;font-size:0.78rem;opacity:0.7;">Your Answer</span>`;
+        } else {
+          el.innerHTML = `<span class="opt-icon" style="opacity:0.3">○</span> <span>${opt}</span>`;
+        }
+
+        optList.appendChild(el);
+      });
+
+      card.appendChild(optList);
+    }
+
+    list.appendChild(card);
+  });
+
+  if (list.children.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem;">No questions match this filter.</p>';
+  }
+}
+
+function retryQuiz() {
+  document.getElementById('result-page').style.display = 'none';
+  document.getElementById('quiz-page').style.display = 'block';
+  document.querySelector('.submit-zone').style.display = 'flex';
+  window.scrollTo(0, 0);
+  buildQuiz();
+}
+
+// ── Init ──
+buildQuiz();
+</script>
+</body>
+</html>
